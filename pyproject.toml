@@ -25,3 +25,7 @@ select = [
     "PIE", # flake8-pie
     "RUF", # ruff-specific rules
 ]
+
+[tool.mypy]
+strict = true
+warn_unreachable = true

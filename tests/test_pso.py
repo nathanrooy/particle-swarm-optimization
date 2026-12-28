@@ -6,13 +6,13 @@ from pso import pso_simple
 from pso.cost_functions import sphere
 
 
-def test_sphere_known_values():
+def test_sphere_known_values() -> None:
     assert sphere([0.0, 0.0]) == 0.0
     assert sphere([3.0, -4.0]) == 25.0
     assert sphere([1.0, 2.0, 3.0]) == 14.0
 
 
-def test_minimize_converges_on_sphere():
+def test_minimize_converges_on_sphere() -> None:
     random.seed(42)
     x0 = [5.0, 5.0]
     bounds = [(-10.0, 10.0), (-10.0, 10.0)]
@@ -27,7 +27,7 @@ def test_minimize_converges_on_sphere():
     assert best_err < 1e-2
 
 
-def test_minimize_respects_bounds():
+def test_minimize_respects_bounds() -> None:
     random.seed(7)
     x0 = [1.5, -2.0]
     bounds = [(1.0, 2.0), (-3.0, -1.5)]
@@ -41,7 +41,7 @@ def test_minimize_respects_bounds():
     assert best_err == pytest.approx(sphere(best_pos))
 
 
-def test_minimize_verbose_output(capsys):
+def test_minimize_verbose_output(capsys: pytest.CaptureFixture[str]) -> None:
     random.seed(0)
     x0 = [2.0, -2.0]
     bounds = [(-5.0, 5.0), (-5.0, 5.0)]
@@ -55,7 +55,7 @@ def test_minimize_verbose_output(capsys):
     assert "FINAL SOLUTION:" in stdout
 
 
-def test_particle_evaluate_and_position_clamping():
+def test_particle_evaluate_and_position_clamping() -> None:
     random.seed(123)
     pso_simple.num_dimensions = 2
     particle = pso_simple.Particle([2.0, -2.0])

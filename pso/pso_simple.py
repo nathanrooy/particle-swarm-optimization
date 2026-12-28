@@ -9,27 +9,31 @@
 
 # --- IMPORT DEPENDENCIES ------------------------------------------------------+
 
+from collections.abc import Callable, Sequence
 from random import random, uniform
 
 # --- MAIN ---------------------------------------------------------------------+
 
-num_dimensions = 0
+CostFunction = Callable[[Sequence[float]], float]
+Bounds = Sequence[tuple[float, float]]
+
+num_dimensions: int = 0
 
 
 class Particle:
-    def __init__(self, x0):
-        self.position_i = []  # particle position
-        self.velocity_i = []  # particle velocity
-        self.pos_best_i = []  # best position individual
-        self.err_best_i = -1  # best error individual
-        self.err_i = -1  # error individual
+    def __init__(self, x0: Sequence[float]) -> None:
+        self.position_i: list[float] = []  # particle position
+        self.velocity_i: list[float] = []  # particle velocity
+        self.pos_best_i: list[float] = []  # best position individual
+        self.err_best_i: float = -1.0  # best error individual
+        self.err_i: float = -1.0  # error individual
 
         for i in range(num_dimensions):
             self.velocity_i.append(uniform(-1, 1))
-            self.position_i.append(x0[i])
+            self.position_i.append(float(x0[i]))
 
     # evaluate current fitness
-    def evaluate(self, costFunc):
+    def evaluate(self, costFunc: CostFunction) -> None:
         self.err_i = costFunc(self.position_i)
 
         # check to see if the current position is an individual best
@@ -38,10 +42,10 @@ class Particle:
             self.err_best_i = self.err_i
 
     # update new particle velocity
-    def update_velocity(self, pos_best_g):
+    def update_velocity(self, pos_best_g: Sequence[float]) -> None:
         w = 0.5  # constant inertia weight (how much to weigh the previous velocity)
-        c1 = 1  # cognitive constant
-        c2 = 2  # social constant
+        c1 = 1.0  # cognitive constant
+        c2 = 2.0  # social constant
 
         for i in range(num_dimensions):
             r1 = random()
@@ -52,7 +56,7 @@ class Particle:
             self.velocity_i[i] = w * self.velocity_i[i] + vel_cognitive + vel_social
 
     # update the particle position based off new velocity updates
-    def update_position(self, bounds):
+    def update_position(self, bounds: Bounds) -> None:
         for i in range(num_dimensions):
             self.position_i[i] = self.position_i[i] + self.velocity_i[i]
 
@@ -65,15 +69,22 @@ class Particle:
                 self.position_i[i] = bounds[i][0]
 
 
-def minimize(costFunc, x0, bounds, num_particles, maxiter, verbose=False):
+def minimize(
+    costFunc: CostFunction,
+    x0: Sequence[float],
+    bounds: Bounds,
+    num_particles: int,
+    maxiter: int,
+    verbose: bool = False,
+) -> tuple[float, list[float]]:
     global num_dimensions
 
     num_dimensions = len(x0)
-    err_best_g = -1  # best error for group
-    pos_best_g = []  # best position for group
+    err_best_g: float = -1.0  # best error for group
+    pos_best_g: list[float] = []  # best position for group
 
     # establish the swarm
-    swarm = []
+    swarm: list[Particle] = []
     for _ in range(num_particles):
         swarm.append(Particle(x0))
 

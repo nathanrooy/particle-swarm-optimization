@@ -28,12 +28,15 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e . pytest pytest-cov ruff
+          pip install -e . pytest pytest-cov ruff mypy
 
       - name: Lint and check formatting with Ruff
         run: |
           ruff check .
           ruff format --check .
+
+      - name: Type-check with mypy
+        run: mypy pso tests
 
       - name: Test with pytest
         run: pytest --cov=pso --cov-report=xml --cov-report=term-missing
