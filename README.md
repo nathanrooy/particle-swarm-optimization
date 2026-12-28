@@ -2,6 +2,7 @@
 [![ci](https://img.shields.io/github/actions/workflow/status/nathanrooy/particle-swarm-optimization/ci.yml?branch=master&style=flat-square&label=ci)](https://github.com/nathanrooy/particle-swarm-optimization/actions/workflows/ci.yml)
 [![codecov](https://img.shields.io/codecov/c/github/nathanrooy/particle-swarm-optimization?branch=master&style=flat-square)](https://codecov.io/gh/nathanrooy/particle-swarm-optimization)
 [![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue?style=flat-square)](https://www.python.org/)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
 [![GitHub license](https://img.shields.io/github/license/nathanrooy/particle-swarm-optimization?style=flat-square)](https://github.com/nathanrooy/particle-swarm-optimization/blob/master/LICENSE)
 
 <a target="_blank" href="https://en.wikipedia.org/wiki/Particle_swarm_optimization">Particle swarm optimization</a> (PSO) is amazing and I created a series of tutorials that cover the topic using Python. The first (pso-simple) is comprised of a bare bones implementation and is useful for anyone new to PSO and looking to get a good understanding of how it works. The tutorial can be found here: https://nathanrooy.github.io/posts/2016-08-17/simple-particle-swarm-optimization-with-python/
@@ -74,3 +75,11 @@ FINAL SOLUTION:
 
 ### particle swarm optimization - advanced
 (coming soon...)
+
+## Development
+Run the test suite and linter/formatter locally with:
+```sh
+pytest
+ruff check .
+ruff format --check .
+```

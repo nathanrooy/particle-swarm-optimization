@@ -28,17 +28,15 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install flake8
+          pip install -e . pytest pytest-cov ruff
 
-      - name: Test with unittest
-        run: python -m unittest tests/test_pso.py
-
-      - name: Run coverage
-        if: ${{ matrix.python-version == '3.13' }}
+      - name: Lint and check formatting with Ruff
         run: |
-          pip install coverage
-          coverage run -m unittest tests/test_pso.py
-          coverage xml
+          ruff check .
+          ruff format --check .
+
+      - name: Test with pytest
+        run: pytest --cov=pso --cov-report=xml --cov-report=term-missing
 
       - name: Upload coverage to Codecov
         if: ${{ matrix.python-version == '3.13' }}
@@ -47,10 +45,3 @@ jobs:
           files: ./coverage.xml
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
-
-      - name: Lint with flake8
-        run: |
-          # stop the build if there are Python syntax errors or undefined names
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-          # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics

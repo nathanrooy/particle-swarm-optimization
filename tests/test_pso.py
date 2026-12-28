@@ -1,12 +1,80 @@
-import unittest
+import random
+
+import pytest
+
 from pso import pso_simple
 from pso.cost_functions import sphere
 
 
-class test_all(unittest.TestCase):
+def test_sphere_known_values():
+    assert sphere([0.0, 0.0]) == 0.0
+    assert sphere([3.0, -4.0]) == 25.0
+    assert sphere([1.0, 2.0, 3.0]) == 14.0
 
-    def test_everything(self):
-        x0=[5,5]
-        bounds=[(-10,10),(-10,10)]
-        opt = pso_simple.minimize(sphere, x0, bounds, num_particles=15, maxiter=30, verbose=False)
-        self.assertLess(sphere(opt[1]), sphere(x0))
+
+def test_minimize_converges_on_sphere():
+    random.seed(42)
+    x0 = [5.0, 5.0]
+    bounds = [(-10.0, 10.0), (-10.0, 10.0)]
+
+    best_err, best_pos = pso_simple.minimize(
+        sphere, x0, bounds, num_particles=15, maxiter=30, verbose=False
+    )
+
+    assert len(best_pos) == len(x0)
+    assert best_err == pytest.approx(sphere(best_pos))
+    assert best_err < sphere(x0)
+    assert best_err < 1e-2
+
+
+def test_minimize_respects_bounds():
+    random.seed(7)
+    x0 = [1.5, -2.0]
+    bounds = [(1.0, 2.0), (-3.0, -1.5)]
+
+    best_err, best_pos = pso_simple.minimize(
+        sphere, x0, bounds, num_particles=15, maxiter=30, verbose=False
+    )
+
+    for value, (low, high) in zip(best_pos, bounds, strict=True):
+        assert low <= value <= high
+    assert best_err == pytest.approx(sphere(best_pos))
+
+
+def test_minimize_verbose_output(capsys):
+    random.seed(0)
+    x0 = [2.0, -2.0]
+    bounds = [(-5.0, 5.0), (-5.0, 5.0)]
+
+    pso_simple.minimize(sphere, x0, bounds, num_particles=5, maxiter=3, verbose=False)
+    assert capsys.readouterr().out == ""
+
+    pso_simple.minimize(sphere, x0, bounds, num_particles=5, maxiter=3, verbose=True)
+    stdout = capsys.readouterr().out
+    assert "iter:    0" in stdout
+    assert "FINAL SOLUTION:" in stdout
+
+
+def test_particle_evaluate_and_position_clamping():
+    random.seed(123)
+    pso_simple.num_dimensions = 2
+    particle = pso_simple.Particle([2.0, -2.0])
+
+    # basic evaluation
+    particle.evaluate(sphere)
+    assert particle.err_i == 8.0
+    assert particle.err_best_i == 8.0
+    assert particle.pos_best_i == [2.0, -2.0]
+
+    # moving to a worse position should preserve individual best
+    particle.position_i = [4.0, 4.0]
+    particle.evaluate(sphere)
+    assert particle.err_i == 32.0
+    assert particle.err_best_i == 8.0
+    assert particle.pos_best_i == [2.0, -2.0]
+
+    # large velocities should be clamped cleanly to bounds
+    particle.update_velocity([0.0, 0.0])
+    particle.velocity_i = [100.0, -100.0]
+    particle.update_position([(-5.0, 5.0), (-5.0, 5.0)])
+    assert particle.position_i == [5.0, -5.0]
