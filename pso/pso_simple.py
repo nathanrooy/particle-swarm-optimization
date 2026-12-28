@@ -22,16 +22,27 @@ num_dimensions: int = 0
 
 
 class Particle:
-    def __init__(self, x0: Sequence[float]) -> None:
+    def __init__(self, bounds: Bounds, x0: Sequence[float] | None = None) -> None:
         self.position_i: list[float] = []  # particle position
         self.velocity_i: list[float] = []  # particle velocity
         self.pos_best_i: list[float] = []  # best position individual
         self.err_best_i: float = inf  # best error individual
         self.err_i: float = inf  # error individual
 
-        for i in range(num_dimensions):
-            self.velocity_i.append(uniform(-1, 1))
-            self.position_i.append(float(x0[i]))
+        # initialize position and velocity within search bounds
+        for i in range(len(bounds)):
+            # determine the search domain bounds
+            low, high = bounds[i]
+            span = high - low
+
+            # seed with initial location if provided, otherwise sample uniformly
+            pos = float(x0[i]) if x0 is not None else uniform(low, high)
+
+            # scale initial velocity to 10% of the search domain
+            vel = uniform(-0.1 * span, 0.1 * span)
+
+            self.position_i.append(pos)
+            self.velocity_i.append(vel)
 
     # evaluate current fitness
     def evaluate(self, costFunc: CostFunction) -> None:
@@ -72,22 +83,23 @@ class Particle:
 
 def minimize(
     costFunc: CostFunction,
-    x0: Sequence[float],
     bounds: Bounds,
-    num_particles: int,
-    maxiter: int,
+    x0: Sequence[float] | None = None,
+    num_particles: int = 15,
+    maxiter: int = 30,
     verbose: bool = False,
 ) -> tuple[float, list[float]]:
     global num_dimensions
 
-    num_dimensions = len(x0)
+    num_dimensions = len(bounds)
     err_best_g: float = inf  # best error for group
     pos_best_g: list[float] = []  # best position for group
 
-    # establish the swarm
+    # establish the swarm (seed first particle with x0 if provided)
     swarm: list[Particle] = []
-    for _ in range(num_particles):
-        swarm.append(Particle(x0))
+    for idx in range(num_particles):
+        seed_pos = x0 if idx == 0 else None
+        swarm.append(Particle(bounds, x0=seed_pos))
 
     # begin optimization loop
     i = 0

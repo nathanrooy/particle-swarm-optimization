@@ -1,5 +1,4 @@
 import random
-from collections.abc import Sequence
 
 import pytest
 
@@ -18,8 +17,9 @@ def test_minimize_converges_on_sphere() -> None:
     x0 = [5.0, 5.0]
     bounds = [(-10.0, 10.0), (-10.0, 10.0)]
 
+    # warm-start first particle with x0 while dispersing remaining particles
     best_err, best_pos = pso_simple.minimize(
-        sphere, x0, bounds, num_particles=15, maxiter=30, verbose=False
+        sphere, bounds, x0=x0, num_particles=15, maxiter=30, verbose=False
     )
 
     assert len(best_pos) == len(x0)
@@ -30,11 +30,10 @@ def test_minimize_converges_on_sphere() -> None:
 
 def test_minimize_respects_bounds() -> None:
     random.seed(7)
-    x0 = [1.5, -2.0]
     bounds = [(1.0, 2.0), (-3.0, -1.5)]
 
     best_err, best_pos = pso_simple.minimize(
-        sphere, x0, bounds, num_particles=15, maxiter=30, verbose=False
+        sphere, bounds, num_particles=15, maxiter=30, verbose=False
     )
 
     for value, (low, high) in zip(best_pos, bounds, strict=True):
@@ -47,19 +46,20 @@ def test_minimize_verbose_output(capsys: pytest.CaptureFixture[str]) -> None:
     x0 = [2.0, -2.0]
     bounds = [(-5.0, 5.0), (-5.0, 5.0)]
 
-    pso_simple.minimize(sphere, x0, bounds, num_particles=5, maxiter=3, verbose=False)
+    pso_simple.minimize(sphere, bounds, x0=x0, num_particles=5, maxiter=3, verbose=False)
     assert capsys.readouterr().out == ""
 
-    pso_simple.minimize(sphere, x0, bounds, num_particles=5, maxiter=3, verbose=True)
+    pso_simple.minimize(sphere, bounds, x0=x0, num_particles=5, maxiter=3, verbose=True)
     stdout = capsys.readouterr().out
-    assert "iter:    0, best solution:   8.000000" in stdout
+    assert "iter:    0, best solution:" in stdout
     assert "FINAL SOLUTION:" in stdout
 
 
 def test_particle_evaluate_and_position_clamping() -> None:
     random.seed(123)
     pso_simple.num_dimensions = 2
-    particle = pso_simple.Particle([2.0, -2.0])
+    bounds = [(-5.0, 5.0), (-5.0, 5.0)]
+    particle = pso_simple.Particle(bounds, x0=[2.0, -2.0])
 
     # basic evaluation
     particle.evaluate(sphere)
@@ -77,5 +77,5 @@ def test_particle_evaluate_and_position_clamping() -> None:
     # large velocities should be clamped cleanly to bounds
     particle.update_velocity([0.0, 0.0])
     particle.velocity_i = [100.0, -100.0]
-    particle.update_position([(-5.0, 5.0), (-5.0, 5.0)])
+    particle.update_position(bounds)
     assert particle.position_i == [5.0, -5.0]

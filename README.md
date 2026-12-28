@@ -27,51 +27,50 @@ Next, you need to specify a cost fucntion. I included the sphere function for ex
 ```py
 >>> from pso.cost_functions import sphere
 ```
-Next, let's specify some bounds and an initial starting location:
+Next, let's specify the search bounds (and optionally an initial starting guess `x0` to seed the first particle):
 ```py
->>> initial=[5,5]               # initial starting location [x1,x2...]
->>> bounds=[(-10,10),(-10,10)]  # input bounds [(x1_min,x1_max),(x2_min,x2_max)...]
+>>> bounds = [(-10, 10), (-10, 10)]  # input bounds [(x1_min, x1_max), (x2_min, x2_max)...]
 ```
-Lastly, lets minimize this thing!
+Lastly, let's minimize this thing!
 ```py
->>> pso_simple.minimize(sphere, initial, bounds, num_particles=15, maxiter=30, verbose=True)
+>>> pso_simple.minimize(sphere, bounds, num_particles=15, maxiter=30, verbose=True)
 ```
 The output of which should look like this:
 ```py
-iter:    0, best solution:  50.000000
-iter:    1, best solution:  42.223116
-iter:    2, best solution:  35.733587
-iter:    3, best solution:  27.066794
-iter:    4, best solution:  17.152653
-iter:    5, best solution:  10.194498
-iter:    6, best solution:   5.250863
-iter:    7, best solution:   1.140561
-iter:    8, best solution:   0.499597
-iter:    9, best solution:   0.029965
-iter:   10, best solution:   0.009456
-iter:   11, best solution:   0.002168
-iter:   12, best solution:   0.002168
-iter:   13, best solution:   0.002168
-iter:   14, best solution:   0.000082
-iter:   15, best solution:   0.000082
-iter:   16, best solution:   0.000082
-iter:   17, best solution:   0.000082
-iter:   18, best solution:   0.000082
-iter:   19, best solution:   0.000082
-iter:   20, best solution:   0.000026
+iter:    0, best solution:   6.426549
+iter:    1, best solution:   1.050913
+iter:    2, best solution:   0.819217
+iter:    3, best solution:   0.061139
+iter:    4, best solution:   0.061139
+iter:    5, best solution:   0.061139
+iter:    6, best solution:   0.061139
+iter:    7, best solution:   0.033814
+iter:    8, best solution:   0.012398
+iter:    9, best solution:   0.003227
+iter:   10, best solution:   0.003227
+iter:   11, best solution:   0.003227
+iter:   12, best solution:   0.003227
+iter:   13, best solution:   0.003227
+iter:   14, best solution:   0.003227
+iter:   15, best solution:   0.001655
+iter:   16, best solution:   0.001211
+iter:   17, best solution:   0.001211
+iter:   18, best solution:   0.001030
+iter:   19, best solution:   0.000216
+iter:   20, best solution:   0.000047
 iter:   21, best solution:   0.000021
-iter:   22, best solution:   0.000017
-iter:   23, best solution:   0.000017
-iter:   24, best solution:   0.000017
-iter:   25, best solution:   0.000005
-iter:   26, best solution:   0.000000
-iter:   27, best solution:   0.000000
-iter:   28, best solution:   0.000000
-iter:   29, best solution:   0.000000
+iter:   22, best solution:   0.000019
+iter:   23, best solution:   0.000019
+iter:   24, best solution:   0.000019
+iter:   25, best solution:   0.000014
+iter:   26, best solution:   0.000014
+iter:   27, best solution:   0.000002
+iter:   28, best solution:   0.000002
+iter:   29, best solution:   0.000001
 
 FINAL SOLUTION:
-   > [5.762235318117204e-05, -0.00025875472324864146]
-   > 7.027434238961675e-08
+   > [0.0007864297595251396, 0.0006095407877888368]
+   > 9.900117386450044e-07
 ```
 
 ### particle swarm optimization - advanced
