@@ -18,11 +18,10 @@ from random import random, uniform
 CostFunction = Callable[[Sequence[float]], float]
 Bounds = Sequence[tuple[float, float]]
 
-num_dimensions: int = 0
-
 
 class Particle:
     def __init__(self, bounds: Bounds, x0: Sequence[float] | None = None) -> None:
+        self.num_dimensions: int = len(bounds)  # number of search dimensions
         self.position_i: list[float] = []  # particle position
         self.velocity_i: list[float] = []  # particle velocity
         self.pos_best_i: list[float] = []  # best position individual
@@ -30,7 +29,7 @@ class Particle:
         self.err_i: float = inf  # error individual
 
         # initialize position and velocity within search bounds
-        for i in range(len(bounds)):
+        for i in range(self.num_dimensions):
             # determine the search domain bounds
             low, high = bounds[i]
             span = high - low
@@ -59,7 +58,7 @@ class Particle:
         c1 = 1.0  # cognitive constant
         c2 = 2.0  # social constant
 
-        for i in range(num_dimensions):
+        for i in range(self.num_dimensions):
             r1 = random()
             r2 = random()
 
@@ -69,7 +68,7 @@ class Particle:
 
     # update the particle position based off new velocity updates
     def update_position(self, bounds: Bounds) -> None:
-        for i in range(num_dimensions):
+        for i in range(self.num_dimensions):
             low, high = bounds[i]
             self.position_i[i] = self.position_i[i] + self.velocity_i[i]
 
@@ -92,9 +91,6 @@ def minimize(
     maxiter: int = 30,
     verbose: bool = False,
 ) -> tuple[float, list[float]]:
-    global num_dimensions
-
-    num_dimensions = len(bounds)
     err_best_g: float = inf  # best error for group
     pos_best_g: list[float] = []  # best position for group
 

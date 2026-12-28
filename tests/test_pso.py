@@ -57,9 +57,9 @@ def test_minimize_verbose_output(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_particle_evaluate_and_position_clamping() -> None:
     random.seed(123)
-    pso_simple.num_dimensions = 2
     bounds = [(-5.0, 5.0), (-5.0, 5.0)]
     particle = pso_simple.Particle(bounds, x0=[2.0, -2.0])
+    assert particle.num_dimensions == 2
 
     # basic evaluation
     particle.evaluate(sphere)
