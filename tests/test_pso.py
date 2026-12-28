@@ -74,8 +74,16 @@ def test_particle_evaluate_and_position_clamping() -> None:
     assert particle.err_best_i == 8.0
     assert particle.pos_best_i == [2.0, -2.0]
 
-    # large velocities should be clamped cleanly to bounds
+    # interior step should preserve velocity
+    particle.position_i = [0.0, 0.0]
+    particle.velocity_i = [1.5, -2.5]
+    particle.update_position(bounds)
+    assert particle.position_i == [1.5, -2.5]
+    assert particle.velocity_i == [1.5, -2.5]
+
+    # boundary hits should clamp position and zero outward velocity
     particle.update_velocity([0.0, 0.0])
     particle.velocity_i = [100.0, -100.0]
     particle.update_position(bounds)
     assert particle.position_i == [5.0, -5.0]
+    assert particle.velocity_i == [0.0, 0.0]

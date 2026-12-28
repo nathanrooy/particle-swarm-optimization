@@ -70,15 +70,18 @@ class Particle:
     # update the particle position based off new velocity updates
     def update_position(self, bounds: Bounds) -> None:
         for i in range(num_dimensions):
+            low, high = bounds[i]
             self.position_i[i] = self.position_i[i] + self.velocity_i[i]
 
-            # adjust maximum position if necessary
-            if self.position_i[i] > bounds[i][1]:
-                self.position_i[i] = bounds[i][1]
+            # clamp to maximum position and zero out the velocity on a boundary hit
+            if self.position_i[i] > high:
+                self.position_i[i] = high
+                self.velocity_i[i] = 0.0
 
-            # adjust minimum position if necessary
-            if self.position_i[i] < bounds[i][0]:
-                self.position_i[i] = bounds[i][0]
+            # clamp to minimum position and zero out the velocity on a boundary hit
+            elif self.position_i[i] < low:
+                self.position_i[i] = low
+                self.velocity_i[i] = 0.0
 
 
 def minimize(
