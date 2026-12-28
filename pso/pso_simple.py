@@ -119,10 +119,11 @@ def minimize(
         if verbose:
             print(f"iter: {i:>4d}, best solution: {err_best_g:10.6f}")
 
-        # cycle through swarm and update velocities and position
-        for j in range(num_particles):
-            swarm[j].update_velocity(pos_best_g)
-            swarm[j].update_position(bounds)
+        # cycle through swarm and update velocities and position (skip on final iteration)
+        if i < maxiter - 1:
+            for j in range(num_particles):
+                swarm[j].update_velocity(pos_best_g)
+                swarm[j].update_position(bounds)
         i += 1
 
     # print final results
