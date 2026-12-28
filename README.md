@@ -38,40 +38,40 @@ Lastly, lets minimize this thing!
 ```
 The output of which should look like this:
 ```py
-iter:    0, best solution:  -1.000000
-iter:    1, best solution:  50.000000
-iter:    2, best solution:  44.186379
-iter:    3, best solution:  37.884043
-iter:    4, best solution:  26.485279
-iter:    5, best solution:  15.552986
-iter:    6, best solution:   8.098333
-iter:    7, best solution:   2.697282
-iter:    8, best solution:   0.514359
-iter:    9, best solution:   0.111682
-iter:   10, best solution:   0.010832
-iter:   11, best solution:   0.002607
-iter:   12, best solution:   0.002607
-iter:   13, best solution:   0.002607
-iter:   14, best solution:   0.000507
-iter:   15, best solution:   0.000507
-iter:   16, best solution:   0.000507
-iter:   17, best solution:   0.000507
-iter:   18, best solution:   0.000507
-iter:   19, best solution:   0.000507
-iter:   20, best solution:   0.000507
-iter:   21, best solution:   0.000415
-iter:   22, best solution:   0.000268
-iter:   23, best solution:   0.000194
-iter:   24, best solution:   0.000064
-iter:   25, best solution:   0.000064
-iter:   26, best solution:   0.000018
-iter:   27, best solution:   0.000013
-iter:   28, best solution:   0.000001
-iter:   29, best solution:   0.000001
+iter:    0, best solution:  50.000000
+iter:    1, best solution:  42.223116
+iter:    2, best solution:  35.733587
+iter:    3, best solution:  27.066794
+iter:    4, best solution:  17.152653
+iter:    5, best solution:  10.194498
+iter:    6, best solution:   5.250863
+iter:    7, best solution:   1.140561
+iter:    8, best solution:   0.499597
+iter:    9, best solution:   0.029965
+iter:   10, best solution:   0.009456
+iter:   11, best solution:   0.002168
+iter:   12, best solution:   0.002168
+iter:   13, best solution:   0.002168
+iter:   14, best solution:   0.000082
+iter:   15, best solution:   0.000082
+iter:   16, best solution:   0.000082
+iter:   17, best solution:   0.000082
+iter:   18, best solution:   0.000082
+iter:   19, best solution:   0.000082
+iter:   20, best solution:   0.000026
+iter:   21, best solution:   0.000021
+iter:   22, best solution:   0.000017
+iter:   23, best solution:   0.000017
+iter:   24, best solution:   0.000017
+iter:   25, best solution:   0.000005
+iter:   26, best solution:   0.000000
+iter:   27, best solution:   0.000000
+iter:   28, best solution:   0.000000
+iter:   29, best solution:   0.000000
 
 FINAL SOLUTION:
-   > [0.0010272779593734505, -0.00023254128511081273]
-   > 1.109375455095469e-06
+   > [5.762235318117204e-05, -0.00025875472324864146]
+   > 7.027434238961675e-08
 ```
 
 ### particle swarm optimization - advanced

@@ -10,6 +10,7 @@
 # --- IMPORT DEPENDENCIES ------------------------------------------------------+
 
 from collections.abc import Callable, Sequence
+from math import inf
 from random import random, uniform
 
 # --- MAIN ---------------------------------------------------------------------+
@@ -25,8 +26,8 @@ class Particle:
         self.position_i: list[float] = []  # particle position
         self.velocity_i: list[float] = []  # particle velocity
         self.pos_best_i: list[float] = []  # best position individual
-        self.err_best_i: float = -1.0  # best error individual
-        self.err_i: float = -1.0  # error individual
+        self.err_best_i: float = inf  # best error individual
+        self.err_i: float = inf  # error individual
 
         for i in range(num_dimensions):
             self.velocity_i.append(uniform(-1, 1))
@@ -37,7 +38,7 @@ class Particle:
         self.err_i = costFunc(self.position_i)
 
         # check to see if the current position is an individual best
-        if self.err_i < self.err_best_i or self.err_best_i == -1:
+        if self.err_i < self.err_best_i:
             self.pos_best_i = self.position_i.copy()
             self.err_best_i = self.err_i
 
@@ -80,7 +81,7 @@ def minimize(
     global num_dimensions
 
     num_dimensions = len(x0)
-    err_best_g: float = -1.0  # best error for group
+    err_best_g: float = inf  # best error for group
     pos_best_g: list[float] = []  # best position for group
 
     # establish the swarm
@@ -91,17 +92,17 @@ def minimize(
     # begin optimization loop
     i = 0
     while i < maxiter:
-        if verbose:
-            print(f"iter: {i:>4d}, best solution: {err_best_g:10.6f}")
-
         # cycle through particles in swarm and evaluate fitness
         for j in range(num_particles):
             swarm[j].evaluate(costFunc)
 
             # determine if current particle is the best (globally)
-            if swarm[j].err_i < err_best_g or err_best_g == -1:
+            if swarm[j].err_i < err_best_g:
                 pos_best_g = list(swarm[j].position_i)
                 err_best_g = float(swarm[j].err_i)
+
+        if verbose:
+            print(f"iter: {i:>4d}, best solution: {err_best_g:10.6f}")
 
         # cycle through swarm and update velocities and position
         for j in range(num_particles):

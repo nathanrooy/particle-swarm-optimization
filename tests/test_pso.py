@@ -1,4 +1,5 @@
 import random
+from collections.abc import Sequence
 
 import pytest
 
@@ -51,7 +52,7 @@ def test_minimize_verbose_output(capsys: pytest.CaptureFixture[str]) -> None:
 
     pso_simple.minimize(sphere, x0, bounds, num_particles=5, maxiter=3, verbose=True)
     stdout = capsys.readouterr().out
-    assert "iter:    0" in stdout
+    assert "iter:    0, best solution:   8.000000" in stdout
     assert "FINAL SOLUTION:" in stdout
 
 
