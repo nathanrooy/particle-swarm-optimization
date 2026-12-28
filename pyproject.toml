@@ -1,3 +1,56 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pso"
+version = "0.0.1"
+description = "Simple, readable Particle Swarm Optimization (PSO) in pure Python"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nathan A. Rooy", email = "nathanrooy@gmail.com" }]
+requires-python = ">=3.10"
+keywords = [
+    "optimization",
+    "particle-swarm-optimization",
+    "pso",
+    "swarm-intelligence",
+]
+classifiers = [
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Education",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[project.urls]
+Code = "https://github.com/nathanrooy/particle-swarm-optimization"
+Issues = "https://github.com/nathanrooy/particle-swarm-optimization/issues"
+Tutorial = "https://nathanrooy.github.io/posts/2016-08-17/simple-particle-swarm-optimization-with-python/"
+
+[tool.setuptools.packages.find]
+include = ["pso*"]
+
+[tool.setuptools.package-data]
+pso = ["py.typed"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"

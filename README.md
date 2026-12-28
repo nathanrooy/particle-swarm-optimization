@@ -78,8 +78,9 @@ FINAL SOLUTION:
 (coming soon...)
 
 ## Development
-Run the test suite, linter/formatter, and static type checker locally with:
+Install development dependencies and run the test suite, linter/formatter, and static type checker locally with:
 ```sh
+pip install -e ".[dev]"
 pytest
 ruff check .
 ruff format --check .

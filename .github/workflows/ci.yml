@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e . pytest pytest-cov ruff mypy
+          pip install -e ".[dev]"
 
       - name: Lint and check formatting with Ruff
         run: |
