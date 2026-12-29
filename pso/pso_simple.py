@@ -1,20 +1,9 @@
-# ------------------------------------------------------------------------------+
-#
-#   Nathan A. Rooy
-#   Simple Particle Swarm Optimization (PSO) with Python
-#   Last update: 2018-JAN-26
-#   Python 3.6
-#
-# ------------------------------------------------------------------------------+
-
-# --- IMPORT DEPENDENCIES ------------------------------------------------------+
+"""Simple, readable Particle Swarm Optimization (PSO) in pure Python."""
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from math import inf, isfinite
 from random import Random
-
-# --- MAIN ---------------------------------------------------------------------+
 
 CostFunction = Callable[[Sequence[float]], float]
 Bounds = Sequence[tuple[float, float]]
@@ -22,12 +11,16 @@ Bounds = Sequence[tuple[float, float]]
 
 @dataclass(frozen=True)
 class PSOResult:
+    """Result returned by a PSO optimization run."""
+
     best_position: list[float]  # best position found by the swarm
     best_cost: float  # lowest cost value found by the swarm
     cost_history: list[float]  # best global cost recorded at each iteration
 
 
 class Particle:
+    """Single candidate solution moving through the search space."""
+
     def __init__(
         self,
         bounds: Bounds,
@@ -36,11 +29,11 @@ class Particle:
     ) -> None:
         self.rng: Random = rng if rng is not None else Random()  # random number generator
         self.num_dimensions: int = len(bounds)  # number of search dimensions
-        self.position_i: list[float] = []  # particle position
-        self.velocity_i: list[float] = []  # particle velocity
-        self.pos_best_i: list[float] = []  # best position individual
-        self.err_best_i: float = inf  # best error individual
-        self.err_i: float = inf  # error individual
+        self.position: list[float] = []  # current particle position
+        self.velocity: list[float] = []  # current particle velocity
+        self.best_position: list[float] = []  # best individual position
+        self.best_cost: float = inf  # best individual cost
+        self.cost: float = inf  # current individual cost
 
         # initialize position and velocity within search bounds
         for i in range(self.num_dimensions):
@@ -54,22 +47,22 @@ class Particle:
             # scale initial velocity to 10% of the search domain
             vel = self.rng.uniform(-0.1 * span, 0.1 * span)
 
-            self.position_i.append(pos)
-            self.velocity_i.append(vel)
+            self.position.append(pos)
+            self.velocity.append(vel)
 
     # evaluate current fitness
-    def evaluate(self, costFunc: CostFunction) -> None:
-        self.err_i = costFunc(self.position_i)
+    def evaluate(self, cost_func: CostFunction) -> None:
+        self.cost = cost_func(self.position)
 
         # check to see if the current position is an individual best
-        if self.err_i < self.err_best_i:
-            self.pos_best_i = self.position_i.copy()
-            self.err_best_i = self.err_i
+        if self.cost < self.best_cost:
+            self.best_position = self.position.copy()
+            self.best_cost = self.cost
 
-    # update new particle velocity
+    # update particle velocity
     def update_velocity(
         self,
-        pos_best_g: Sequence[float],
+        global_best_position: Sequence[float],
         w: float = 0.5,
         c1: float = 1.0,
         c2: float = 2.0,
@@ -81,29 +74,29 @@ class Particle:
             r1 = self.rng.random()
             r2 = self.rng.random()
 
-            vel_cognitive = c1 * r1 * (self.pos_best_i[i] - self.position_i[i])
-            vel_social = c2 * r2 * (pos_best_g[i] - self.position_i[i])
-            self.velocity_i[i] = w * self.velocity_i[i] + vel_cognitive + vel_social
+            vel_cognitive = c1 * r1 * (self.best_position[i] - self.position[i])
+            vel_social = c2 * r2 * (global_best_position[i] - self.position[i])
+            self.velocity[i] = w * self.velocity[i] + vel_cognitive + vel_social
 
-    # update the particle position based off new velocity updates
+    # update particle position using current velocity
     def update_position(self, bounds: Bounds) -> None:
         for i in range(self.num_dimensions):
             low, high = bounds[i]
-            self.position_i[i] = self.position_i[i] + self.velocity_i[i]
+            self.position[i] += self.velocity[i]
 
-            # clamp to maximum position and zero out the velocity on a boundary hit
-            if self.position_i[i] > high:
-                self.position_i[i] = high
-                self.velocity_i[i] = 0.0
+            # clamp to maximum position and zero out velocity on a boundary hit
+            if self.position[i] > high:
+                self.position[i] = high
+                self.velocity[i] = 0.0
 
-            # clamp to minimum position and zero out the velocity on a boundary hit
-            elif self.position_i[i] < low:
-                self.position_i[i] = low
-                self.velocity_i[i] = 0.0
+            # clamp to minimum position and zero out velocity on a boundary hit
+            elif self.position[i] < low:
+                self.position[i] = low
+                self.velocity[i] = 0.0
 
 
 def minimize(
-    costFunc: CostFunction,
+    cost_func: CostFunction,
     bounds: Bounds,
     x0: Sequence[float] | None = None,
     num_particles: int = 15,
@@ -114,6 +107,7 @@ def minimize(
     seed: int | None = None,
     verbose: bool = False,
 ) -> PSOResult:
+    """Minimize a cost function over bounded search space using Particle Swarm Optimization."""
     # validate search bounds existence
     if not bounds:
         raise ValueError("bounds must contain at least one (low, high) pair")
@@ -144,52 +138,46 @@ def minimize(
     # initialize isolated rng for reproducibility
     rng = Random(seed)
 
-    err_best_g: float = inf  # best error for group
-    pos_best_g: list[float] = []  # best position for group
+    global_best_cost: float = inf  # best cost for group
+    global_best_position: list[float] = []  # best position for group
     cost_history: list[float] = []  # best global cost at each iteration
 
     # establish the swarm (seed first particle with x0 if provided)
-    swarm: list[Particle] = []
-    for idx in range(num_particles):
-        seed_pos = x0 if idx == 0 else None
-        swarm.append(Particle(bounds, x0=seed_pos, rng=rng))
+    swarm: list[Particle] = [
+        Particle(bounds, x0=x0 if idx == 0 else None, rng=rng) for idx in range(num_particles)
+    ]
 
     # begin optimization loop
-    i = 0
-    while i < maxiter:
+    for iteration in range(maxiter):
         # cycle through particles in swarm and evaluate fitness
-        for j in range(num_particles):
-            swarm[j].evaluate(costFunc)
+        for particle in swarm:
+            particle.evaluate(cost_func)
 
             # determine if current particle is the best (globally)
-            if swarm[j].err_i < err_best_g:
-                pos_best_g = list(swarm[j].position_i)
-                err_best_g = float(swarm[j].err_i)
+            if particle.cost < global_best_cost:
+                global_best_position = particle.position.copy()
+                global_best_cost = float(particle.cost)
 
         # record best global cost for this iteration
-        cost_history.append(err_best_g)
+        cost_history.append(global_best_cost)
 
         if verbose:
-            print(f"iter: {i:>4d}, best solution: {err_best_g:10.6f}")
+            print(f"iter: {iteration:>4d}, best solution: {global_best_cost:10.6f}")
 
-        # cycle through swarm and update velocities and position (skip on final iteration)
-        if i < maxiter - 1:
-            for j in range(num_particles):
-                swarm[j].update_velocity(pos_best_g, w=w, c1=c1, c2=c2)
-                swarm[j].update_position(bounds)
-        i += 1
+        # cycle through swarm and update velocities and positions (skip on final iteration)
+        if iteration < maxiter - 1:
+            for particle in swarm:
+                particle.update_velocity(global_best_position, w=w, c1=c1, c2=c2)
+                particle.update_position(bounds)
 
     # print final results
     if verbose:
         print("\nFINAL SOLUTION:")
-        print(f"   > {pos_best_g}")
-        print(f"   > {err_best_g}\n")
+        print(f"   > {global_best_position}")
+        print(f"   > {global_best_cost}\n")
 
     return PSOResult(
-        best_position=pos_best_g,
-        best_cost=err_best_g,
+        best_position=global_best_position,
+        best_cost=global_best_cost,
         cost_history=cost_history,
     )
-
-
-# --- END ----------------------------------------------------------------------+
