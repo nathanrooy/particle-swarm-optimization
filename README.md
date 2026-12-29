@@ -33,7 +33,7 @@ Next, let's specify the search bounds (and optionally an initial starting guess 
 ```
 Lastly, let's minimize this thing!
 ```py
->>> pso.minimize(sphere, bounds, num_particles=15, maxiter=30, seed=42, verbose=True)
+>>> result = pso.minimize(sphere, bounds, num_particles=15, maxiter=30, seed=42, verbose=True)
 ```
 The output of which should look like this:
 ```py
@@ -71,6 +71,15 @@ iter:   29, best solution:   0.000001
 FINAL SOLUTION:
    > [0.0007864297595251396, 0.0006095407877888368]
    > 9.900117386450044e-07
+```
+`pso.minimize` returns a `PSOResult` dataclass with the best position, best cost, and per-iteration convergence history:
+```py
+>>> result.best_position
+[0.0007864297595251396, 0.0006095407877888368]
+>>> result.best_cost
+9.900117386450044e-07
+>>> len(result.cost_history)
+30
 ```
 
 ### particle swarm optimization - advanced

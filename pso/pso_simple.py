@@ -10,6 +10,7 @@
 # --- IMPORT DEPENDENCIES ------------------------------------------------------+
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from math import inf, isfinite
 from random import Random
 
@@ -17,6 +18,13 @@ from random import Random
 
 CostFunction = Callable[[Sequence[float]], float]
 Bounds = Sequence[tuple[float, float]]
+
+
+@dataclass(frozen=True)
+class PSOResult:
+    best_position: list[float]  # best position found by the swarm
+    best_cost: float  # lowest cost value found by the swarm
+    cost_history: list[float]  # best global cost recorded at each iteration
 
 
 class Particle:
@@ -105,7 +113,7 @@ def minimize(
     c2: float = 2.0,
     seed: int | None = None,
     verbose: bool = False,
-) -> tuple[float, list[float]]:
+) -> PSOResult:
     # validate search bounds existence
     if not bounds:
         raise ValueError("bounds must contain at least one (low, high) pair")
@@ -138,6 +146,7 @@ def minimize(
 
     err_best_g: float = inf  # best error for group
     pos_best_g: list[float] = []  # best position for group
+    cost_history: list[float] = []  # best global cost at each iteration
 
     # establish the swarm (seed first particle with x0 if provided)
     swarm: list[Particle] = []
@@ -157,6 +166,9 @@ def minimize(
                 pos_best_g = list(swarm[j].position_i)
                 err_best_g = float(swarm[j].err_i)
 
+        # record best global cost for this iteration
+        cost_history.append(err_best_g)
+
         if verbose:
             print(f"iter: {i:>4d}, best solution: {err_best_g:10.6f}")
 
@@ -173,7 +185,11 @@ def minimize(
         print(f"   > {pos_best_g}")
         print(f"   > {err_best_g}\n")
 
-    return err_best_g, pos_best_g
+    return PSOResult(
+        best_position=pos_best_g,
+        best_cost=err_best_g,
+        cost_history=cost_history,
+    )
 
 
 # --- END ----------------------------------------------------------------------+

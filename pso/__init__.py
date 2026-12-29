@@ -3,7 +3,7 @@
 from importlib.metadata import PackageNotFoundError, version
 
 from . import cost_functions, pso_simple
-from .pso_simple import Bounds, CostFunction, Particle, minimize
+from .pso_simple import Bounds, CostFunction, Particle, PSOResult, minimize
 
 try:
     __version__ = version("pso")
@@ -13,6 +13,7 @@ except PackageNotFoundError:
 __all__ = [
     "Bounds",
     "CostFunction",
+    "PSOResult",
     "Particle",
     "__version__",
     "cost_functions",

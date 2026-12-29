@@ -10,6 +10,7 @@ from pso.cost_functions import sphere
 def test_package_exports() -> None:
     assert pso.minimize is pso_simple.minimize
     assert pso.Particle is pso_simple.Particle
+    assert pso.PSOResult is pso_simple.PSOResult
     assert pso.cost_functions.sphere is sphere
     assert isinstance(pso.__version__, str)
     assert pso.__version__ != ""
@@ -26,14 +27,23 @@ def test_minimize_converges_on_sphere() -> None:
     bounds = [(-10.0, 10.0), (-10.0, 10.0)]
 
     # warm-start first particle with x0 while dispersing remaining particles
-    best_err, best_pos = pso_simple.minimize(
+    result = pso_simple.minimize(
         sphere, bounds, x0=x0, num_particles=15, maxiter=30, seed=42, verbose=False
     )
 
-    assert len(best_pos) == len(x0)
-    assert best_err == pytest.approx(sphere(best_pos))
-    assert best_err < sphere(x0)
-    assert best_err < 1e-2
+    assert isinstance(result, pso_simple.PSOResult)
+    assert len(result.best_position) == len(x0)
+    assert result.best_cost == pytest.approx(sphere(result.best_position))
+    assert result.best_cost < sphere(x0)
+    assert result.best_cost < 1e-2
+
+    # verify cost_history length, monotonic non-increasing values, and final match
+    assert len(result.cost_history) == 30
+    assert result.cost_history[-1] == result.best_cost
+    assert all(
+        result.cost_history[idx] <= result.cost_history[idx - 1]
+        for idx in range(1, len(result.cost_history))
+    )
 
 
 def test_minimize_seed_reproducibility() -> None:
@@ -56,13 +66,13 @@ def test_minimize_seed_reproducibility() -> None:
 def test_minimize_respects_bounds() -> None:
     bounds = [(1.0, 2.0), (-3.0, -1.5)]
 
-    best_err, best_pos = pso_simple.minimize(
+    result = pso_simple.minimize(
         sphere, bounds, num_particles=15, maxiter=30, seed=7, verbose=False
     )
 
-    for value, (low, high) in zip(best_pos, bounds, strict=True):
+    for value, (low, high) in zip(result.best_position, bounds, strict=True):
         assert low <= value <= high
-    assert best_err == pytest.approx(sphere(best_pos))
+    assert result.best_cost == pytest.approx(sphere(result.best_position))
 
 
 def test_minimize_verbose_output(capsys: pytest.CaptureFixture[str]) -> None:
