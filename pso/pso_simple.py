@@ -10,7 +10,7 @@
 # --- IMPORT DEPENDENCIES ------------------------------------------------------+
 
 from collections.abc import Callable, Sequence
-from math import inf
+from math import inf, isfinite
 from random import Random
 
 # --- MAIN ---------------------------------------------------------------------+
@@ -106,7 +106,34 @@ def minimize(
     seed: int | None = None,
     verbose: bool = False,
 ) -> tuple[float, list[float]]:
-    # initialize isolated random number generator for reproducibility
+    # validate search bounds existence
+    if not bounds:
+        raise ValueError("bounds must contain at least one (low, high) pair")
+
+    # validate search bounds are well-formed
+    for i, (low, high) in enumerate(bounds):
+        if not (isfinite(low) and isfinite(high)):
+            raise ValueError(f"bounds[{i}] must contain finite values, got ({low}, {high})")
+        if low > high:
+            raise ValueError(f"bounds[{i}] lower bound ({low}) must be <= upper bound ({high})")
+
+    # validate the initial guess, if provided
+    if x0 is not None:
+        if len(x0) != len(bounds):
+            raise ValueError(f"x0 length ({len(x0)}) must match bounds length ({len(bounds)})")
+        for i, (val, (low, high)) in enumerate(zip(x0, bounds, strict=True)):
+            if not (low <= val <= high):
+                raise ValueError(f"x0[{i}] ({val}) must lie within bounds[{i}] ([{low}, {high}])")
+    
+    # validate the swarm size
+    if num_particles < 1:
+        raise ValueError(f"num_particles must be >= 1, got {num_particles}")
+    
+    # validate the maximum number of iterations
+    if maxiter < 1:
+        raise ValueError(f"maxiter must be >= 1, got {maxiter}")
+
+    # initialize isolated rng for reproducibility
     rng = Random(seed)
 
     err_best_g: float = inf  # best error for group

@@ -131,3 +131,31 @@ def test_velocity_hyperparameters() -> None:
         sphere, bounds, num_particles=10, maxiter=15, w=0.7, c1=1.5, c2=1.5, seed=42
     )
     assert custom_run != default_run
+
+
+def test_minimize_input_validation() -> None:
+    valid_bounds = [(-10.0, 10.0), (-10.0, 10.0)]
+
+    # empty, non-finite, or inverted bounds
+    with pytest.raises(ValueError, match="at least one"):
+        pso_simple.minimize(sphere, [])
+
+    with pytest.raises(ValueError, match="finite"):
+        pso_simple.minimize(sphere, [(-float("inf"), 10.0)])
+
+    with pytest.raises(ValueError, match="lower bound"):
+        pso_simple.minimize(sphere, [(10.0, -10.0)])
+
+    # mismatched or out-of-bounds x0
+    with pytest.raises(ValueError, match="x0 length"):
+        pso_simple.minimize(sphere, valid_bounds, x0=[1.0])
+
+    with pytest.raises(ValueError, match="must lie within bounds"):
+        pso_simple.minimize(sphere, valid_bounds, x0=[15.0, 0.0])
+
+    # invalid swarm size or iteration count
+    with pytest.raises(ValueError, match="num_particles"):
+        pso_simple.minimize(sphere, valid_bounds, num_particles=0)
+
+    with pytest.raises(ValueError, match="maxiter"):
+        pso_simple.minimize(sphere, valid_bounds, maxiter=0)
