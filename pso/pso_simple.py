@@ -11,7 +11,7 @@
 
 from collections.abc import Callable, Sequence
 from math import inf
-from random import random, uniform
+from random import Random
 
 # --- MAIN ---------------------------------------------------------------------+
 
@@ -20,7 +20,13 @@ Bounds = Sequence[tuple[float, float]]
 
 
 class Particle:
-    def __init__(self, bounds: Bounds, x0: Sequence[float] | None = None) -> None:
+    def __init__(
+        self,
+        bounds: Bounds,
+        x0: Sequence[float] | None = None,
+        rng: Random | None = None,
+    ) -> None:
+        self.rng: Random = rng if rng is not None else Random()  # random number generator
         self.num_dimensions: int = len(bounds)  # number of search dimensions
         self.position_i: list[float] = []  # particle position
         self.velocity_i: list[float] = []  # particle velocity
@@ -35,10 +41,10 @@ class Particle:
             span = high - low
 
             # seed with initial location if provided, otherwise sample uniformly
-            pos = float(x0[i]) if x0 is not None else uniform(low, high)
+            pos = float(x0[i]) if x0 is not None else self.rng.uniform(low, high)
 
             # scale initial velocity to 10% of the search domain
-            vel = uniform(-0.1 * span, 0.1 * span)
+            vel = self.rng.uniform(-0.1 * span, 0.1 * span)
 
             self.position_i.append(pos)
             self.velocity_i.append(vel)
@@ -59,8 +65,8 @@ class Particle:
         c2 = 2.0  # social constant
 
         for i in range(self.num_dimensions):
-            r1 = random()
-            r2 = random()
+            r1 = self.rng.random()
+            r2 = self.rng.random()
 
             vel_cognitive = c1 * r1 * (self.pos_best_i[i] - self.position_i[i])
             vel_social = c2 * r2 * (pos_best_g[i] - self.position_i[i])
@@ -89,8 +95,12 @@ def minimize(
     x0: Sequence[float] | None = None,
     num_particles: int = 15,
     maxiter: int = 30,
+    seed: int | None = None,
     verbose: bool = False,
 ) -> tuple[float, list[float]]:
+    # initialize isolated random number generator for reproducibility
+    rng = Random(seed)
+
     err_best_g: float = inf  # best error for group
     pos_best_g: list[float] = []  # best position for group
 
@@ -98,7 +108,7 @@ def minimize(
     swarm: list[Particle] = []
     for idx in range(num_particles):
         seed_pos = x0 if idx == 0 else None
-        swarm.append(Particle(bounds, x0=seed_pos))
+        swarm.append(Particle(bounds, x0=seed_pos, rng=rng))
 
     # begin optimization loop
     i = 0

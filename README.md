@@ -33,7 +33,7 @@ Next, let's specify the search bounds (and optionally an initial starting guess 
 ```
 Lastly, let's minimize this thing!
 ```py
->>> pso_simple.minimize(sphere, bounds, num_particles=15, maxiter=30, verbose=True)
+>>> pso_simple.minimize(sphere, bounds, num_particles=15, maxiter=30, seed=42, verbose=True)
 ```
 The output of which should look like this:
 ```py

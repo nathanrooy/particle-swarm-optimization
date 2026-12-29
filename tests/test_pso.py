@@ -13,13 +13,12 @@ def test_sphere_known_values() -> None:
 
 
 def test_minimize_converges_on_sphere() -> None:
-    random.seed(42)
     x0 = [5.0, 5.0]
     bounds = [(-10.0, 10.0), (-10.0, 10.0)]
 
     # warm-start first particle with x0 while dispersing remaining particles
     best_err, best_pos = pso_simple.minimize(
-        sphere, bounds, x0=x0, num_particles=15, maxiter=30, verbose=False
+        sphere, bounds, x0=x0, num_particles=15, maxiter=30, seed=42, verbose=False
     )
 
     assert len(best_pos) == len(x0)
@@ -28,12 +27,28 @@ def test_minimize_converges_on_sphere() -> None:
     assert best_err < 1e-2
 
 
+def test_minimize_seed_reproducibility() -> None:
+    bounds = [(-10.0, 10.0), (-10.0, 10.0)]
+
+    # capture global random state to ensure minimize does not mutate it
+    random.seed(1234)
+    expected_global_state = random.getstate()
+
+    run_a = pso_simple.minimize(sphere, bounds, num_particles=10, maxiter=15, seed=42)
+    assert random.getstate() == expected_global_state
+
+    run_b = pso_simple.minimize(sphere, bounds, num_particles=10, maxiter=15, seed=42)
+    run_c = pso_simple.minimize(sphere, bounds, num_particles=10, maxiter=15, seed=99)
+
+    assert run_a == run_b
+    assert run_a != run_c
+
+
 def test_minimize_respects_bounds() -> None:
-    random.seed(7)
     bounds = [(1.0, 2.0), (-3.0, -1.5)]
 
     best_err, best_pos = pso_simple.minimize(
-        sphere, bounds, num_particles=15, maxiter=30, verbose=False
+        sphere, bounds, num_particles=15, maxiter=30, seed=7, verbose=False
     )
 
     for value, (low, high) in zip(best_pos, bounds, strict=True):
@@ -42,23 +57,21 @@ def test_minimize_respects_bounds() -> None:
 
 
 def test_minimize_verbose_output(capsys: pytest.CaptureFixture[str]) -> None:
-    random.seed(0)
     x0 = [2.0, -2.0]
     bounds = [(-5.0, 5.0), (-5.0, 5.0)]
 
-    pso_simple.minimize(sphere, bounds, x0=x0, num_particles=5, maxiter=3, verbose=False)
+    pso_simple.minimize(sphere, bounds, x0=x0, num_particles=5, maxiter=3, seed=0, verbose=False)
     assert capsys.readouterr().out == ""
 
-    pso_simple.minimize(sphere, bounds, x0=x0, num_particles=5, maxiter=3, verbose=True)
+    pso_simple.minimize(sphere, bounds, x0=x0, num_particles=5, maxiter=3, seed=0, verbose=True)
     stdout = capsys.readouterr().out
     assert "iter:    0, best solution:" in stdout
     assert "FINAL SOLUTION:" in stdout
 
 
 def test_particle_evaluate_and_position_clamping() -> None:
-    random.seed(123)
     bounds = [(-5.0, 5.0), (-5.0, 5.0)]
-    particle = pso_simple.Particle(bounds, x0=[2.0, -2.0])
+    particle = pso_simple.Particle(bounds, x0=[2.0, -2.0], rng=random.Random(123))
     assert particle.num_dimensions == 2
 
     # basic evaluation
