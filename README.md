@@ -21,9 +21,9 @@ pip install git+https://github.com/nathanrooy/particle-swarm-optimization
 ### particle swarm optimization - simple
 Once you have completed the installation, usage is similar to that of other common optimization frameworks.
 ```py
->>> from pso import pso_simple
+>>> import pso
 ```
-Next, you need to specify a cost fucntion. I included the sphere function for example purposes, but you'll probably end up using your own.
+Next, you need to specify a cost function. I included the sphere function for example purposes, but you'll probably end up using your own.
 ```py
 >>> from pso.cost_functions import sphere
 ```
@@ -33,7 +33,7 @@ Next, let's specify the search bounds (and optionally an initial starting guess 
 ```
 Lastly, let's minimize this thing!
 ```py
->>> pso_simple.minimize(sphere, bounds, num_particles=15, maxiter=30, seed=42, verbose=True)
+>>> pso.minimize(sphere, bounds, num_particles=15, maxiter=30, seed=42, verbose=True)
 ```
 The output of which should look like this:
 ```py

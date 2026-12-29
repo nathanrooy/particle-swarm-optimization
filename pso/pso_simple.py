@@ -124,11 +124,11 @@ def minimize(
         for i, (val, (low, high)) in enumerate(zip(x0, bounds, strict=True)):
             if not (low <= val <= high):
                 raise ValueError(f"x0[{i}] ({val}) must lie within bounds[{i}] ([{low}, {high}])")
-    
+
     # validate the swarm size
     if num_particles < 1:
         raise ValueError(f"num_particles must be >= 1, got {num_particles}")
-    
+
     # validate the maximum number of iterations
     if maxiter < 1:
         raise ValueError(f"maxiter must be >= 1, got {maxiter}")

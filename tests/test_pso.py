@@ -2,8 +2,17 @@ import random
 
 import pytest
 
+import pso
 from pso import pso_simple
 from pso.cost_functions import sphere
+
+
+def test_package_exports() -> None:
+    assert pso.minimize is pso_simple.minimize
+    assert pso.Particle is pso_simple.Particle
+    assert pso.cost_functions.sphere is sphere
+    assert isinstance(pso.__version__, str)
+    assert pso.__version__ != ""
 
 
 def test_sphere_known_values() -> None:
