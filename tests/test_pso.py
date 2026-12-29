@@ -100,3 +100,34 @@ def test_particle_evaluate_and_position_clamping() -> None:
     particle.update_position(bounds)
     assert particle.position_i == [5.0, -5.0]
     assert particle.velocity_i == [0.0, 0.0]
+
+
+def test_velocity_hyperparameters() -> None:
+    bounds = [(-10.0, 10.0), (-10.0, 10.0)]
+    particle = pso_simple.Particle(bounds, x0=[0.0, 0.0], rng=random.Random(1))
+    particle.pos_best_i = [2.0, -2.0]
+    pos_best_g = [-4.0, 4.0]
+
+    # pure inertia (c1=0, c2=0) scales previous velocity exactly by w
+    particle.velocity_i = [4.0, -6.0]
+    particle.update_velocity(pos_best_g, w=0.5, c1=0.0, c2=0.0)
+    assert particle.velocity_i == pytest.approx([2.0, -3.0])
+
+    # pure cognitive pull moves toward pos_best_i ([2.0, -2.0])
+    particle.velocity_i = [0.0, 0.0]
+    particle.update_velocity(pos_best_g, w=0.0, c1=2.0, c2=0.0)
+    assert particle.velocity_i[0] > 0.0
+    assert particle.velocity_i[1] < 0.0
+
+    # pure social pull moves toward pos_best_g ([-4.0, 4.0])
+    particle.velocity_i = [0.0, 0.0]
+    particle.update_velocity(pos_best_g, w=0.0, c1=0.0, c2=2.0)
+    assert particle.velocity_i[0] < 0.0
+    assert particle.velocity_i[1] > 0.0
+
+    # custom hyperparameters forwarded through minimize affect trajectory
+    default_run = pso_simple.minimize(sphere, bounds, num_particles=10, maxiter=15, seed=42)
+    custom_run = pso_simple.minimize(
+        sphere, bounds, num_particles=10, maxiter=15, w=0.7, c1=1.5, c2=1.5, seed=42
+    )
+    assert custom_run != default_run

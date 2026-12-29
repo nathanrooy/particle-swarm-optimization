@@ -59,11 +59,16 @@ class Particle:
             self.err_best_i = self.err_i
 
     # update new particle velocity
-    def update_velocity(self, pos_best_g: Sequence[float]) -> None:
-        w = 0.5  # constant inertia weight (how much to weigh the previous velocity)
-        c1 = 1.0  # cognitive constant
-        c2 = 2.0  # social constant
-
+    def update_velocity(
+        self,
+        pos_best_g: Sequence[float],
+        w: float = 0.5,
+        c1: float = 1.0,
+        c2: float = 2.0,
+    ) -> None:
+        # w: inertia weight (how much to weigh the previous velocity)
+        # c1: cognitive constant (pull toward individual best position)
+        # c2: social constant (pull toward group best position)
         for i in range(self.num_dimensions):
             r1 = self.rng.random()
             r2 = self.rng.random()
@@ -95,6 +100,9 @@ def minimize(
     x0: Sequence[float] | None = None,
     num_particles: int = 15,
     maxiter: int = 30,
+    w: float = 0.5,
+    c1: float = 1.0,
+    c2: float = 2.0,
     seed: int | None = None,
     verbose: bool = False,
 ) -> tuple[float, list[float]]:
@@ -128,7 +136,7 @@ def minimize(
         # cycle through swarm and update velocities and position (skip on final iteration)
         if i < maxiter - 1:
             for j in range(num_particles):
-                swarm[j].update_velocity(pos_best_g)
+                swarm[j].update_velocity(pos_best_g, w=w, c1=c1, c2=c2)
                 swarm[j].update_position(bounds)
         i += 1
 
