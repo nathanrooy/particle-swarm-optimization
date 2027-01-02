@@ -1,4 +1,5 @@
 import random
+from collections.abc import Sequence
 
 import pytest
 
@@ -178,3 +179,47 @@ def test_minimize_input_validation() -> None:
 
     with pytest.raises(ValueError, match="maxiter"):
         pso_simple.minimize(sphere, valid_bounds, maxiter=0)
+
+
+def test_minimize_handles_non_finite_costs() -> None:
+    bounds = [(-2.0, 2.0)]
+
+    # all non-finite evaluations should complete without crashing
+    always_inf = pso_simple.minimize(
+        lambda x: float("inf"), bounds, x0=[1.0], num_particles=3, maxiter=4, seed=0
+    )
+    assert always_inf.best_position == []
+    assert always_inf.best_cost == float("inf")
+    assert always_inf.cost_history == [float("inf")] * 4
+
+    always_nan = pso_simple.minimize(
+        lambda x: float("nan"), bounds, x0=[1.0], num_particles=3, maxiter=3, seed=0
+    )
+    assert always_nan.best_position == []
+    assert always_nan.best_cost == float("inf")
+    assert always_nan.cost_history == [float("inf")] * 3
+
+    # particles that start infeasible should still recover once they find a finite region
+    def barrier(x: Sequence[float]) -> float:
+        return float("inf") if x[0] > 0.0 else x[0] ** 2
+
+    recovered = pso_simple.minimize(barrier, bounds, x0=[1.5], num_particles=6, maxiter=20, seed=0)
+    assert len(recovered.best_position) == 1
+    assert recovered.best_position[0] <= 0.0
+    assert recovered.best_cost == pytest.approx(barrier(recovered.best_position))
+
+
+def test_particle_update_velocity_without_best_position() -> None:
+    bounds = [(-5.0, 5.0), (-5.0, 5.0)]
+    particle = pso_simple.Particle(bounds, x0=[0.0, 0.0], rng=random.Random(1))
+    particle.velocity = [2.0, -4.0]
+
+    # no personal or global best yet -> pure inertia
+    particle.update_velocity([], w=0.5, c1=1.0, c2=2.0)
+    assert particle.velocity == pytest.approx([1.0, -2.0])
+
+    # global best known but personal best still unset -> inertia + social pull only
+    particle.velocity = [0.0, 0.0]
+    particle.update_velocity([4.0, -4.0], w=0.0, c1=1.0, c2=2.0)
+    assert particle.velocity[0] > 0.0
+    assert particle.velocity[1] < 0.0
