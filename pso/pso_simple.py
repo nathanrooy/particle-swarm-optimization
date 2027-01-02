@@ -74,8 +74,14 @@ class Particle:
             r1 = self.rng.random()
             r2 = self.rng.random()
 
-            vel_cognitive = c1 * r1 * (self.best_position[i] - self.position[i])
-            vel_social = c2 * r2 * (global_best_position[i] - self.position[i])
+            vel_cognitive = 0.0
+            if self.best_position:
+                vel_cognitive = c1 * r1 * (self.best_position[i] - self.position[i])
+
+            vel_social = 0.0
+            if global_best_position:
+                vel_social = c2 * r2 * (global_best_position[i] - self.position[i])
+
             self.velocity[i] = w * self.velocity[i] + vel_cognitive + vel_social
 
     # update particle position using current velocity
